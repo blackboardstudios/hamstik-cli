@@ -1,0 +1,39 @@
+# Weekly advisory-database drift check.
+#
+# cargo-deny fetches the RUSTSEC database at run time, so a run that was green
+# last week can fail today even though the lockfile did not change. CI only
+# runs on push/PR, so a quiet week on `main` can hide newly published
+# advisories (the November/December 2026 drift did exactly that). Run the
+# advisory/license/source gate on a schedule so drift is caught without waiting
+# for the next pull request.
+#
+# This workflow is intentionally separate from ci.yml: the full Linux quality
+# gate and the three-platform build matrix do not need to run weekly just to
+# refresh the advisory database.
+
+name: Advisory drift
+
+on:
+  schedule:
+    # Mondays 06:17 UTC, off the hour to avoid the runner-start spike.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: advisory-drift
+  cancel-in-progress: false
+
+jobs:
+  advisories:
+    name: Advisories and licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check advisories licenses sources
