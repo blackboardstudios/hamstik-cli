@@ -754,11 +754,14 @@ pub fn jq_outputs(value: &Value, filter_expr: &str) -> Result<Vec<Value>, String
     let inputs: std::iter::Once<Result<_, String>> = std::iter::once(Ok(val_input));
     let runner = data::Runner::default();
     let vars = Default::default();
+    // jaq 0.4 exposes `input_filename`; the CLI filters an in-memory document,
+    // not a file, so report null rather than inventing a path.
+    let input_filename = Val::Null;
     data::run(
         &runner,
         &filter,
         vars,
-        inputs,
+        (&input_filename, inputs),
         |error| error,
         |v| {
             let val = unwrap_valr(v).map_err(|error| error.to_string())?;
@@ -1354,6 +1357,17 @@ mod tests {
             vec![Value::String("HAM-1".into()), Value::String("HAM-2".into())]
         );
         assert!(jq_outputs(&value, "error(\"boom\")").is_err());
+    }
+
+    #[test]
+    fn jq_input_filename_is_null_for_in_memory_documents() {
+        // jaq 0.4 added `input_filename`; the CLI filters an in-memory
+        // document, so it must not invent a file path.
+        let value = serde_json::json!({"key": "HAM-1"});
+        assert_eq!(
+            jq_outputs(&value, "input_filename").unwrap(),
+            vec![Value::Null]
+        );
     }
 
     #[test]
