@@ -8,6 +8,26 @@ versioning follows [Semantic Versioning](https://semver.org/) as detailed in
 MINOR releases may contain breaking changes — read the *Breaking* notes
 before upgrading.
 
+## [Unreleased]
+
+### Security
+
+- Refreshed dependencies flagged by the current RUSTSEC database:
+  `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659 — including a stack
+  overflow when parsing untrusted JSON, which every API response passes
+  through), `url` 2.5.9 (RUSTSEC-2026-0592), and `serde`/`serde_core`/
+  `serde_derive` 1.0.230 plus `pin-project-lite` 0.2.19 off yanked releases.
+- `deny.toml` now records a time-boxed, reasoned exception for the
+  unmaintained `chrono` (RUSTSEC-2026-0543) and `humantime`
+  (RUSTSEC-2026-0542) crates, which have no safe upgrade. Replacing them with
+  `jiff`/`time` is a follow-up; the exception expires 2027-03-31.
+
+### Internal
+
+- CI runs the advisory/license/source gate weekly (`Advisory drift` workflow)
+  so newly published advisories are caught without waiting for a pull request,
+  and `cargo-deny-action` is updated to 2.1.5.
+
 ## [0.6.0] - 2026-10-18
 
 ### Added

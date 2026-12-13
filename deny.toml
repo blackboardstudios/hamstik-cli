@@ -1,9 +1,16 @@
 # cargo-deny configuration (CI gate: `check advisories licenses sources`).
+# Requires cargo-deny >= 0.22.2 (ignore entries carry an expiry).
 
 [advisories]
 version = 2
 # Known advisories fail CI. yanked crates are refused too.
 yanked = "deny"
+# Deliberate, time-boxed exceptions. Every entry needs a reason and an expiry;
+# do not extend an expiry without re-checking the migration work.
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained; it is used for local timestamp rendering and RFC 3339 parsing. Migration to jiff/time is a follow-up (see CHANGELOG).", expiry = "2027-03-31" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime is unmaintained (same advisory family as chrono); used only for --interval duration parsing in work await/watch. Migration is a follow-up.", expiry = "2027-03-31" },
+]
 
 [licenses]
 version = 2
